@@ -5,7 +5,21 @@
   --rule: #dfe5ea;
   --paper: #f5f7fa;
   --verso-code-font-family: Consolas, "Noto Sans Mono", monospace;
+  --verso-code-color: var(--ink);
+  --verso-code-keyword-color: #0054b5;
+  --verso-code-const-color: #7030a0;
+  --verso-code-var-color: #86430b;
+  --verso-code-var-style: normal;
+  --verso-code-hover-bg-color: #dce8f6;
+  --verso-code-info-hover-bg-color: #dce8f6;
 }
+
+/* Verso が専用の色変数を持たない Lean トークン */
+.hl.lean :is(.comment, .doc-comment) { color: #356d40; }
+.hl.lean :is(.string, .char) { color: #aa301d; }
+.hl.lean .number { color: #00685f; }
+.hl.lean :is(.sort, .level-const) { color: var(--verso-code-const-color); }
+.hl.lean .level-var { color: var(--verso-code-var-color); }
 
 * { box-sizing: border-box; }
 body {
