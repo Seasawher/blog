@@ -1,0 +1,14 @@
+name = "blog"
+defaultTargets = ["site"]
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso.git"
+rev = "ab16cf436be3799d6b2680647e9bb8c0d606e845"
+
+[[lean_lib]]
+name = "Blog"
+
+[[lean_exe]]
+name = "site"
+root = "Main"
