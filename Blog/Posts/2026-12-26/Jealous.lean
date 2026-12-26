@@ -13,7 +13,7 @@ set_option linter.unusedVariables false
 authors := ["Seasawher"]
 date := { year := 2026, month := 12, day := 26 }
 subtitle := some "古典的な川渡りパズルを Lean で解きます"
-featuredImage := some { src := "assets/jealous.png", alt := "小舟に乗った猫と、舟の端にとまるカラス" }
+featuredImage := some { src := "jealous.png", alt := "小舟に乗った猫と、舟の端にとまるカラス" }
 %%%
 
 *嫉妬深い夫の問題(Jealous Husbands Problem)* と呼ばれる、以下の古典的なパズルを Lean で解いてみましょう。

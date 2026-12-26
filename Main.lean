@@ -10,10 +10,23 @@ private def routed (post : BlogPost) : BlogPost :=
 private def date (post : BlogPost) : String :=
   (post.contents.metadata.map (·.date.toIso8601String)).getD ""
 
+private def postUrl (post : BlogPost) (md : Post.Meta) : String :=
+  "posts/" ++ defaultPostName md.date (routed post).contents.titleString ++ "/"
+
+-- サムネイルは原稿と同じ場所から読み、生成した記事の隣に置く。
+private def thumbnail (post : BlogPost) : Option Dir := do
+  let md ← post.contents.metadata
+  let image ← md.featuredImage
+  guard ((System.FilePath.mk image.src).fileName == some image.src)
+  let source := Lean.modToFilePath "." post.id.getPrefix "lean"
+  return .static (postUrl post md ++ image.src) (source.withFileName image.src)
+
 private def entry (post : BlogPost) : Template := do
   let some md := post.contents.metadata | return .empty
-  let url := "posts/" ++ (← (routed post).postName') ++ "/"
-  let image := md.featuredImage.getD { src := "assets/placeholder.svg", alt := "" }
+  let url := postUrl post md
+  let image : Post.FeaturedImage := match md.featuredImage with
+    | some img => { img with src := url ++ img.src }
+    | none => { src := "assets/placeholder.svg", alt := "" }
   return html%{
     <li>
       <a class="entry" href={url}>
@@ -88,8 +101,8 @@ private def theme (published : Array BlogPost) : Theme := { Theme.default with
 def main (args : List String) : IO UInt32 :=
   let visible := posts.filter fun p => args.contains "--drafts" || p.contents.metadata.any (!·.draft)
   let published := visible.qsort fun a b => date a > date b
-  let blog := Site.page (%docName? Blog.Home) (%doc? Blog.Home) #[
+  let blog := Site.page (%docName? Blog.Home) (%doc? Blog.Home) (#[
     .blog "posts" (%docName? Blog.Archive) (%doc? Blog.Archive) (published.map routed),
     .static "assets" "assets"
-  ]
+  ] ++ published.filterMap thumbnail)
   blogMain (theme published) blog (options := args)
