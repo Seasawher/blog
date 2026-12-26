@@ -118,7 +118,17 @@ private def theme : Theme := { Theme.default with
         </head>
         <body>
           <header class={if isPost then "masthead compact" else "masthead"}>
-            <div class="wrap">{if isPost then name else html%{<h1>{name}</h1>} }</div>
+            <div class="wrap">
+              {if isPost then name else html%{<h1>{name}</h1>} }
+              <nav aria-label="関連リンク">
+                <a href="https://seasawher.github.io/">
+                  <img src="assets/home.svg" alt=""/>HOME
+                </a>
+                <a href="https://seasawher.fanbox.cc/">
+                  <img src="assets/heart.svg" alt=""/>Pixiv Fanbox
+                </a>
+              </nav>
+            </div>
           </header>
           <main class="wrap">{← param "content"}</main>
           <footer>
