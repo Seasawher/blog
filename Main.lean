@@ -75,7 +75,7 @@ private def theme : Theme := { Theme.default with
           <title>{title}</title>
           {← builtinHeader}
           <link rel="stylesheet" href="assets/blog.css"/>
-          <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+          <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png"/>
         </head>
         <body>
           <header class="masthead">
