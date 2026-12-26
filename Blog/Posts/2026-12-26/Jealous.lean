@@ -384,4 +384,4 @@ open Std
 [🚹0, 🚹1, 🚹2, 🚺0, 🚺1, 🚺2]🚢[]__[]
 ```
 
-初出：[Lean by Example「嫉妬深い夫たちの川渡りパズル」](https://lean-ja.github.io/lean-by-example/EXTRA/Jealous.html)
+初出：[Lean by Example「嫉妬深い夫たちの川渡りパズル」](https://lean-ja.github.io/lean-by-example/EXTRA/Jealous.html)（2026年6月5日）
