@@ -2,7 +2,7 @@ import Blog
 
 open Verso Genre Blog Doc Output Html Template
 
-private def blogTitle := "Asei's Lean Save Data"
+private def blogTitle := "Lean Save Data"
 
 -- 日本語だけのタイトルは Verso の URL 生成時に空になるため、
 -- URL にはモジュール名を使い、表示には原稿のタイトルを使う。
