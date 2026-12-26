@@ -43,7 +43,6 @@ private def entry (post : BlogPost) : Template := do
           <time datetime={date post}>{date post}</time>
           <h2>{post.contents.titleString}</h2>
           {md.subtitle.map (fun s => html%{<p>{s}</p>}) |>.getD .empty}
-          <span class="read">続きを読む <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </li>
