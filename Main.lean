@@ -2,6 +2,8 @@ import Blog
 
 open Verso Genre Blog Doc Output Html Template
 
+private def blogTitle := "Asei's Lean Save Data"
+
 -- 日本語だけのタイトルは Verso の URL 生成時に空になるため、
 -- URL にはモジュール名を使い、表示には原稿のタイトルを使う。
 private def routed (post : BlogPost) : BlogPost :=
@@ -48,19 +50,19 @@ private def theme (published : Array BlogPost) : Theme := { Theme.default with
         <head>
           <meta charset="utf-8"/>
           <meta name="viewport" content="width=device-width, initial-scale=1"/>
-          <title>{← param "title"} · Seasawher’s Blog</title>
+          <title>{← param "title"} · {blogTitle}</title>
           {← builtinHeader}
           <link rel="stylesheet" href="assets/blog.css"/>
           <link rel="icon" href="data:,"/>
         </head>
         <body>
           <header class="masthead">
-            <a class="name" href="./"><span aria-hidden="true">⊢</span> Seasawher’s Blog</a>
+            <a class="name" href="./"><span aria-hidden="true">⊢</span> {blogTitle}</a>
             <a href="posts/">記事一覧</a>
           </header>
           <main>{← param "content"}</main>
           <footer>
-            <a href="./">Seasawher’s Blog</a>
+            <a href="./">{blogTitle}</a>
             <span>Built with <a href="https://verso.lean-lang.org/">Verso</a></span>
           </footer>
         </body>
