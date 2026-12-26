@@ -2,4 +2,4 @@ import VersoBlog
 
 open Verso Genre Blog
 
-#doc (Page) "Recent posts" =>
+#doc (Page) "Lean Save Data" =>
