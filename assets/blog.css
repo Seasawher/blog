@@ -81,9 +81,6 @@ a:focus-visible { outline: 3px solid var(--teal); outline-offset: 5px; }
 .name img {
   width: 1.35em;
   height: auto;
-  /* ロゴの白い線だけを背景に重ねる */
-  filter: grayscale(1) brightness(.675) contrast(3);
-  mix-blend-mode: screen;
 }
 .name:hover { color: white; }
 .name:focus-visible { outline-color: white; }

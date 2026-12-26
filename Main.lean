@@ -68,7 +68,7 @@ private def theme : Theme := { Theme.default with
     let title := if isPost then title ++ .text (" · " ++ blogTitle) else title
     let name := html%{
       <a class="name" href="./">
-        <img src="assets/mark.png" alt="" width="224" height="224"/>
+        <img src="assets/mark.svg" alt="" width="224" height="224"/>
         {blogTitle}
       </a>
     }
