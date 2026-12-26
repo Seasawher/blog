@@ -61,6 +61,39 @@ private def postList (published : Array BlogPost) (page count : Nat) : Template 
     </nav>
   }
 
+-- 見出し内のリンクや強調は、目次では文字だけにする。
+private partial def headingText : Html → String
+  | .text s | .raw s => s
+  | .element "img" attrs _ => (attrs.toList.lookup "alt").getD ""
+  | .element _ _ children => headingText children
+  | .seq nodes => String.join (nodes.toList.map headingText)
+
+-- Verso の section の入れ子をたどり、見出しの ID と目次を同時に作る。
+private partial def indexSections (path : Multi.Path) (body : Html) (stem := "section") :
+    Html × Array Html := Id.run do
+  let mut nodes := siblings body
+  let mut items := #[]
+  for i in [:nodes.size] do
+    let .element "section" attrs children := nodes[i]! | continue
+    let parts := siblings children
+    let some heading := parts[0]? | continue
+    let .element tag headingAttrs title := heading | continue
+    unless tag ∈ ["h2", "h3", "h4", "h5", "h6"] do continue
+    let key := s!"{stem}-{items.size + 1}"
+    let anchor := (headingAttrs.toList.lookup "id").getD key
+    let (rest, nested) := indexSections path (.seq (parts.extract 1)) key
+    let sublist := if nested.isEmpty then .empty else html%{<ol>{nested}</ol>}
+    items := items.push html%{
+      <li><a href={path.relativeLink (some anchor)}>{headingText title}</a>{sublist}</li>
+    }
+    let heading := (heading.setAttribute "id" anchor).setAttribute "tabindex" "-1"
+    nodes := nodes.set! i (.element "section" attrs (heading ++ rest))
+  return (.seq nodes, items)
+where
+  siblings : Html → Array Html
+    | .seq nodes => nodes
+    | node => #[node]
+
 private def theme : Theme := { Theme.default with
   primaryTemplate := do
     let title : Html ← param "title"
@@ -101,15 +134,35 @@ private def theme : Theme := { Theme.default with
   postTemplate := do
     let md : Post.Meta ← param "metadata"
     let day := md.date.toIso8601String
-    return html%{
+    let path := (← readThe Template.Context).path
+    let (body, items) := indexSections path (← param "content")
+    let article := html%{
       <article>
-        <header>
+        <header id="post-top" tabindex="-1">
           <time datetime={day}>{day}</time>
           <h1>{← param "title"}</h1>
         </header>
-        {← param "content"}
+        {body}
         <a class="back" href="./">← トップへ</a>
       </article>
+    }
+    if items.isEmpty then return article
+    return html%{
+      <div class="post-layout">
+        <nav class="toc" aria-label="記事内目次">
+          <button type="button" class="toc-toggle" aria-label="目次を開く"
+              aria-expanded="false" aria-controls="toc-panel"><span></span></button>
+          <div id="toc-panel">
+            <p>目次</p>
+            <ol>
+              <li><a href={path.relativeLink (some "post-top")}>記事の先頭</a></li>
+              {items}
+            </ol>
+          </div>
+        </nav>
+        {article}
+      </div>
+      <script defer="defer" src="assets/toc.js"></script>
     }
 }
 
