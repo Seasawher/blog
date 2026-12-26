@@ -211,7 +211,32 @@ article pre.hl.lean, article code.hl.lean.block {
   border-radius: .75rem;
   scrollbar-color: #78a6a0 transparent;
 }
-article pre.lean-output { background: #f7fbf2; border-color: #d9eacb; }
+article pre.hl.lean-output {
+  position: relative;
+  overflow: visible;
+  padding-top: 1.5rem;
+  background: #f3f8ff;
+  border-color: #d6e5f5;
+}
+article pre.lean-output::before {
+  content: "出力";
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  transform: translateY(-50%);
+  padding: .15rem .65rem;
+  font: 600 .75rem/1.5 system-ui, sans-serif;
+  letter-spacing: .05em;
+  color: #4b6782;
+  background: rgb(25 107 177 / 8%);
+  backdrop-filter: blur(3px);
+  border-radius: 1rem;
+}
+/* ラベルは固定し、出力内容だけを横にスクロールする */
+article pre.lean-output > .verso-message {
+  display: block;
+  overflow-x: auto;
+}
 .hl.lean :is(.comment, .doc-comment) { color: #307242; }
 .hl.lean :is(.string, .char) { color: #a42c24; }
 .hl.lean .number { color: #00685f; }
