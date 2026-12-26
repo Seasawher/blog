@@ -1,16 +1,14 @@
-import VersoExtensions.LeanBlock
+import VersoExtensions.Post
 import Std
 
 open Verso Genre Blog
 
--- 4 連のコードフェンスと、原稿のコンストラクタの引数名を保つ。
-set_option linter.verso.markup.codeBlock false
+-- 原稿のコンストラクタの引数名を保つ。
 set_option linter.unusedVariables false
 
 #doc (Post) "嫉妬深い夫たちの川渡りパズル" =>
 
 %%%
-authors := ["Seasawher"]
 date := { year := 2026, month := 12, day := 26 }
 subtitle := some "古典的な川渡りパズルを Lean で解きます"
 featuredImage := some { src := "jealous.png", alt := "小舟に乗った猫と、舟の端にとまるカラス" }
@@ -31,7 +29,7 @@ featuredImage := some { src := "jealous.png", alt := "小舟に乗った猫と�
 
 まずは問題文の状況を Lean で表現してみます。男性と女性が３人ずつ、合計で６人いるのですから次のような型を考えると良さそうです。
 
-````lean
+```lean
 /-- 人間 -/
 inductive Person where
   /-- 男性 -/
@@ -39,11 +37,11 @@ inductive Person where
   /-- 女性 -/
   | woman (id : Fin 3)
 deriving Inhabited, BEq
-````
+```
 
 Lean での実装がうまくいっているのか見るために、今いる登場人物全体、男性全体、女性全体といったものを表現できることを確かめておきましょう。
 
-````lean
+```lean
 /-- 男性全体 -/
 def men := [0, 1, 2].map Person.man
 
@@ -52,21 +50,21 @@ def women := [0, 1, 2].map Person.woman
 
 /-- 登場人物全体 -/
 def people := men ++ women
-````
+```
 
 夫婦であるような男女ペアと、そうでない男女ペアが存在するというのも表現しなければいけません。配偶者を取得する関数を用意します。実装がシンプルになるので、同一 `id` を持つ男性と女性が夫婦であることにします。
 
-````lean
+```lean
 /-- 配偶者を取得する -/
 def Person.spouse (p : Person) : Person :=
   match p with
   | .man id => .woman id
   | .woman id => .man id
-````
+```
 
 次に、人々の状態を表す型が欲しいです。川の両岸にいま誰がいて、船はどちらに停泊していて、船に誰が乗っていて、船がこちら岸と向こう岸のどちらにいるのか、といった状態をこの型で表現したいです。
 
-````lean
+```lean
 /-- 岸 -/
 inductive Bank where
   /-- こちら岸 -/
@@ -91,11 +89,11 @@ structure State where
   /-- 船がどちらの岸にいるか -/
   boat : Bank
 deriving Inhabited
-````
+```
 
 これで、各時点での状態を表現することができました。初期状態とゴール状態を定義することができるか、確かめておきましょう。
 
-````lean
+```lean
 /-- 初期状態。全員こちら岸にいて、船もこちら岸にある -/
 def initial : State :=
   { place := fun _ => Place.ofBank .here, boat := .here }
@@ -103,13 +101,13 @@ def initial : State :=
 /-- ゴール状態。全員向こう岸にいて、船も向こう岸にある -/
 def final : State :=
   { place := fun _ => Place.ofBank .there, boat := .there }
-````
+```
 
 # 状態の表示
 
 このままだと `s : State` を見やすく表示する方法が存在せずデバッグに困るので、表示方法を指定しておきます。
 
-````lean
+```lean
 protected def Person.toString (p : Person) : String :=
   match p with
   | .man id => s!"🚹{id}"
@@ -131,23 +129,23 @@ protected def State.toString (s : State) : String :=
   s!"{peopleThere}{boat}{peopleHere}"
 
 instance : ToString State := ⟨State.toString⟩
-````
+```
 
-````lean (name := startState)
+```lean (name := startState)
 #eval toString initial
-````
+```
 
-````leanOutput startState
+```leanOutput startState
 "[]__[]🚢[🚹0, 🚹1, 🚹2, 🚺0, 🚺1, 🚺2]"
-````
+```
 
-````lean (name := goalState)
+```lean (name := goalState)
 #eval toString final
-````
+```
 
-````leanOutput goalState
+```leanOutput goalState
 "[🚹0, 🚹1, 🚹2, 🚺0, 🚺1, 🚺2]🚢[]__[]"
-````
+```
 
 # 状態の遷移
 
@@ -155,7 +153,7 @@ instance : ToString State := ⟨State.toString⟩
 
 まず、ある状態が問題文の条件を満たしているかどうかを判定する関数を用意しましょう。
 
-````lean
+```lean
 /-- 状態が問題文の条件を満たす。
 * 船には２人までしか乗っていない
 * すべての女性は「自分の夫と一緒にいるか、あるいはどの男性とも一緒にいない」 -/
@@ -173,7 +171,7 @@ def State.isValid (s : State) : Bool :=
 -- テスト。初期状態とゴール状態は条件を満たす
 #guard initial.isValid
 #guard final.isValid
-````
+```
 
 以降、問題文にある条件を満たすことを単に「妥当である」ということにします。
 
@@ -185,7 +183,7 @@ def State.isValid (s : State) : Bool :=
 
 (船に２人乗せるのは、１人乗せるのを繰り返せば実現できるのでここでは１ステップと認めないことにしました)
 
-````lean
+```lean
 /-- `p` さんの乗船状態をトグルして新しい状態を得る。
 `p` さんが乗船済みであれば降ろし、`p` さんが岸にいるなら船に乗せる。
 
@@ -246,7 +244,7 @@ def State.nextStates (s : State) : List State :=
     |>.map (State.putOff s ·)
     |> (s.boatTrip :: ·)
     |>.reduceOption
-````
+```
 
 # 幅優先探索
 
@@ -256,7 +254,7 @@ def State.nextStates (s : State) : List State :=
 
 話をできるだけ一般的にするために、ここでは `Graph` という型クラスを定義しておいて、それに対して幅優先探索アルゴリズムを実装します。
 
-````lean
+```lean
 class Graph (α : Type u) where
   /-- ノード `v` に隣接しているノードのリストを返す -/
   neighbors : α → List α
@@ -316,31 +314,31 @@ def constructPath (parent : HashMap α α) (t : α) : List α := Id.run do
 def Graph.findShortestPath [Graph α] (s t : α) : List α :=
   let parent := Graph.bfs s t
   constructPath parent t
-````
+```
 
 # 探索の実行
 
 後は、`State` に対して幅優先探索を実行しましょう。まず、`Graph` のインスタンスにします。
 
-````lean
+```lean
 instance : Graph State where
   neighbors := State.nextStates
-````
+```
 
 次に `BEq` のインスタンスにします。
 
-````lean
+```lean
 /-- 2つの状態が等しいかどうかを判定する -/
 def State.beq (s1 s2 : State) : Bool :=
   s1.boat == s2.boat && people.all (fun p => s1.place p == s2.place p)
 
 /-- `==` という記号が使えるようにする -/
 instance : BEq State := ⟨State.beq⟩
-````
+```
 
 経路を出力するために辞書を使う関係で、`Hashable` のインスタンスも必要です。
 
-````lean
+```lean
 deriving instance Hashable for Bank, Place
 
 protected def State.hash (s : State) : UInt64 :=
@@ -348,20 +346,20 @@ protected def State.hash (s : State) : UInt64 :=
   Hashable.hash places
 
 instance : Hashable State := ⟨State.hash⟩
-````
+```
 
 以上の準備の下で、計算を実行することができます。やってみるとパスが見つかるので、全員が川を渡ることは可能であることがわかります。
 
-````lean (name := solution)
+```lean (name := solution)
 open Std
 
 #eval show IO Unit from do
   let path := Graph.findShortestPath initial final
   for p in path do
     IO.println p
-````
+```
 
-````leanOutput solution
+```leanOutput solution
 []__[]🚢[🚹0, 🚹1, 🚹2, 🚺0, 🚺1, 🚺2]
 []__[🚺0]🚢[🚹0, 🚹1, 🚹2, 🚺1, 🚺2]
 []__[🚹0, 🚺0]🚢[🚹1, 🚹2, 🚺1, 🚺2]
@@ -384,6 +382,6 @@ open Std
 [🚹0, 🚹1, 🚺0, 🚺1]🚢[🚹2, 🚺2]__[]
 [🚹0, 🚹1, 🚹2, 🚺0, 🚺1]🚢[🚺2]__[]
 [🚹0, 🚹1, 🚹2, 🚺0, 🚺1, 🚺2]🚢[]__[]
-````
+```
 
 初出：[Lean by Example「嫉妬深い夫たちの川渡りパズル」](https://lean-ja.github.io/lean-by-example/EXTRA/Jealous.html)
