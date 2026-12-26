@@ -42,18 +42,29 @@ a:focus-visible { outline: 3px solid var(--teal); outline-offset: 5px; }
 
 /* サイト共通 */
 .masthead {
-  background:
-    url("flow.svg") right bottom / 64% 100% no-repeat,
-    linear-gradient(110deg, var(--teal) 18%, #007f85 51%, #138446);
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(110deg, var(--teal) 18%, #007f85 51%, #138446);
   color: white;
   padding-block: clamp(3.25rem, 5.6vw, 5.25rem);
   font-size: clamp(2.1rem, 4.2vw, 3.4rem);
 }
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(64%, 64rem);
+  background: url("penrose.svg") 81% center / cover no-repeat;
+  --fade: linear-gradient(to right, transparent, #0002 25%, #000 98%);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
 .masthead.compact {
   padding-block: 1.65rem;
   font-size: 1.65rem;
-  background-size: 46% 100%, cover;
 }
+.masthead.compact::before { width: min(43%, 24rem); }
 .masthead h1 { font: inherit; }
 .name {
   display: flex;
@@ -70,7 +81,9 @@ a:focus-visible { outline: 3px solid var(--teal); outline-offset: 5px; }
 .name img {
   width: 1.35em;
   height: auto;
-  mix-blend-mode: lighten;
+  /* ロゴの白い線だけを背景に重ねる */
+  filter: grayscale(1) brightness(.675) contrast(3);
+  mix-blend-mode: screen;
 }
 .name:hover { color: white; }
 .name:focus-visible { outline-color: white; }
@@ -210,14 +223,13 @@ article pre.lean-output { background: #f7fbf2; border-color: #d9eacb; }
 
 @media (max-width: 46rem) {
   .masthead {
-    padding-block: 2.25rem 3.6rem;
+    padding-block: 2.5rem;
     font-size: clamp(1.6rem, 7.6vw, 2.35rem);
-    background-size: 91% 55%, cover;
   }
+  .masthead::before { width: 39%; background-position: 79% center; }
   .masthead.compact {
     padding-block: 1.25rem;
     font-size: 1.32rem;
-    background-size: 48% 90%, cover;
   }
   main { padding-block: 2rem 3.5rem; }
   .entry { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; padding-block: 2rem; }
