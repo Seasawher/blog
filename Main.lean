@@ -66,25 +66,33 @@ private def theme : Theme := { Theme.default with
     let title : Html ← param "title"
     let isPost := (← param? (α := Post.Meta) "metadata").isSome
     let title := if isPost then title ++ .text (" · " ++ blogTitle) else title
-    let name := html%{<a class="name" href="./">{blogTitle}</a>}
+    let name := html%{
+      <a class="name" href="./">
+        <img src="assets/mark.png" alt="" width="224" height="224"/>
+        {blogTitle}
+      </a>
+    }
     return html%{
       <html lang="ja">
         <head>
           <meta charset="utf-8"/>
           <meta name="viewport" content="width=device-width, initial-scale=1"/>
+          <meta name="theme-color" content="#0186a2"/>
           <title>{title}</title>
           {← builtinHeader}
           <link rel="stylesheet" href="assets/blog.css"/>
           <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png"/>
         </head>
         <body>
-          <header class="masthead">
-            {if isPost then name else html%{<h1>{name}</h1>} }
+          <header class={if isPost then "masthead compact" else "masthead"}>
+            <div class="wrap">{if isPost then name else html%{<h1>{name}</h1>} }</div>
           </header>
-          <main>{← param "content"}</main>
+          <main class="wrap">{← param "content"}</main>
           <footer>
-            <a href="./">{blogTitle}</a>
-            <span>Built with <a href="https://verso.lean-lang.org/">Verso</a></span>
+            <div class="wrap">
+              <a href="./">{blogTitle}</a>
+              <span>Built with <a href="https://verso.lean-lang.org/">Verso</a></span>
+            </div>
           </footer>
         </body>
       </html>
